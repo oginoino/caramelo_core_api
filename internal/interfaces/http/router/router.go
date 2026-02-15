@@ -7,6 +7,7 @@ import (
 	"caramelo_core_api/internal/infra/repository"
 	"caramelo_core_api/internal/interfaces/http/handler"
 	"caramelo_core_api/internal/interfaces/http/middleware"
+	"caramelo_core_api/internal/interfaces/http/response"
 	"caramelo_core_api/internal/pkg/auth"
 	"caramelo_core_api/pkg/logger"
 
@@ -42,7 +43,7 @@ func Setup(cfg app.Config, db *mongo.MongoDatabase) *gin.Engine {
 	{
 		// Health Check
 		api.GET("/health", func(c *gin.Context) {
-			c.JSON(200, gin.H{"status": "ok"})
+			c.JSON(200, response.Success("system healthy", gin.H{"status": "ok"}))
 		})
 
 		// Protected Routes
