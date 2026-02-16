@@ -51,6 +51,12 @@ func Setup(cfg app.Config, db *mongo.MongoDatabase) *gin.Engine {
 		protected.Use(middleware.AuthMiddleware(tokenService))
 		protected.Use(middleware.RateLimit(rate.Limit(10), 20)) // Higher rate limit for authenticated users
 		{
+			// Users
+			users := protected.Group("/users")
+			{
+				users.GET("/me", userHandler.Me)
+			}
+
 			// Clients
 			clients := protected.Group("/clients")
 			{

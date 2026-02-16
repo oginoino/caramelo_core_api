@@ -15,6 +15,7 @@ import (
 
 var (
 	ErrUserAlreadyExists = errors.New("user with this email already exists")
+	ErrUserNotFound      = errors.New("user not found")
 )
 
 type UserService struct {
@@ -41,6 +42,11 @@ type RegisterResponse struct {
 	User         *user.User `json:"user"`
 	AccessToken  string     `json:"access_token"`
 	RefreshToken string     `json:"refresh_token"`
+}
+
+type MeResponse struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
 }
 
 func (s *UserService) Register(ctx context.Context, req RegisterRequest) (*RegisterResponse, error) {
@@ -80,5 +86,24 @@ func (s *UserService) Register(ctx context.Context, req RegisterRequest) (*Regis
 		User:         newUser,
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
+	}, nil
+}
+
+func (s *UserService) GetMe(ctx context.Context, userID string) (*MeResponse, error) {
+	if userID == "" {
+		return nil, fmt.Errorf("userID is required")
+	}
+
+	u, err := s.repo.FindByID(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("finding user by id: %w", err)
+	}
+	if u == nil || u.IsDeleted {
+		return nil, ErrUserNotFound
+	}
+
+	return &MeResponse{
+		Name:  u.Name,
+		Email: string(u.Email),
 	}, nil
 }
